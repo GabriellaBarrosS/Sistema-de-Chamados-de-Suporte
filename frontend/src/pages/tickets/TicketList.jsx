@@ -87,7 +87,7 @@ const columns = [
     {key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
     ...(showClient
     ? [{ key: 'cliente', header: 'Cliente', render: (t) => t.cliente?.nome || '—' }] : []),
-    {key: 'crieadoEm', header: 'Aberto em', render: (t) => formatDate(t.criadoEm)},
+    {key: 'criadoEm', header: 'Aberto em', render: (t) => formatDate(t.criadoEm)},
     ]
 
     return (
@@ -133,7 +133,7 @@ const columns = [
             </Button>
         </div>
         {loading ? (
-            <p className="mudted">Carregando...</p>
+            <p className="muted">Carregando...</p>
             ) : (
                 <Table
                 columns={columns}

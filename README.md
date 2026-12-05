@@ -13,7 +13,7 @@ Sistema web de help desk: clientes abrem chamados, técnicos atendem e administr
   - [Sistema completo](#sistema-completo)
   - [Usuários de teste](#usuários-de-teste)
   - [Testes automáticos da API](#testes-automáticos-da-api)
-  - [Scripts](#scripts)
+  -   - [Scripts de Inicialização](#scripts-de-inicialização)
   - [Problemas comuns](#problemas-comuns)
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
@@ -21,7 +21,6 @@ Sistema web de help desk: clientes abrem chamados, técnicos atendem e administr
 - [Back-end](#back-end)
 - [Rotas da API](#rotas-da-api)
 - [Decisões de projeto](#decisões-de-projeto)
-- [Não implementado](#não-implementado)
 
 ---
 
@@ -37,7 +36,7 @@ Use dois terminais.
 
 ```bash
 cd backend
-cp .env.example .env
+copy .env.example .env
 npm install
 npm run seed
 npm run dev
@@ -51,7 +50,7 @@ A API fica em `http://localhost:3000/api`. Para conferir, abra `http://localhost
 
 ```bash
 cd frontend
-cp .env.example .env
+copy .env.example .env
 npm install
 npm run dev
 ```
@@ -93,7 +92,7 @@ O resumo final deve mostrar `assertions 150` e `failed 0`.
 
 **Pelo Postman:**
 
-1. Importe `backend/tests/API-Chamados.postman_collection.json`.
+1. Importe `backend/tests/suite_teste_postman.json`.
 2. Em *Settings → General → Working directory*, aponte para a pasta `backend/tests` (necessário para os testes que enviam anexos).
 3. Clique com o botão direito na coleção → *Run collection* → *Run*.
 
@@ -285,7 +284,7 @@ Ficam em `backend/.env`, que não vai para o GitHub. O `.env.example` serve de m
 | `DB_STORAGE` | `./database.sqlite` | Arquivo do banco SQLite |
 | `DATABASE_URL` | (vazio) | Se preenchido, usa outro banco no lugar do SQLite (ex.: `postgres://usuario:senha@host/banco`) |
 | `JWT_SECRET` | (obrigatório) | Chave que assina os tokens de login |
-| `JWT_EXPIRES_IN` | `6h` | Validade do token |
+| `JWT_EXPIRES_IN` | `8h` | Validade do token |
 
 ### Banco de dados
 

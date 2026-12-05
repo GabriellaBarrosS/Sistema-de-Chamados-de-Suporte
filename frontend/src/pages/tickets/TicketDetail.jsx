@@ -278,7 +278,7 @@ export default function TicketDetail() {
             <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>Nenhum comentário ainda.</p>
           )}
           {chamado.comentarios.map((c) => (
-            <div key={c.id} className={`comentario-card ${c.autor.perfil !== 'cliente' ? 'analista' : ''}`}>
+            <div key={c.id} className={`comentario-card ${c.autor.perfil !== 'cliente' ? 'suporte' : ''}`}>
               <div className="comentario-header">
                 <span>
                   <strong>{c.autor.nome}</strong>
