@@ -107,6 +107,9 @@ O resumo final deve mostrar `assertions 150` e `failed 0`.
 | `frontend/` | `npm run dev` | Sobe o front em modo de desenvolvimento |
 | `frontend/` | `npm run build` | Gera a versão de produção em `frontend/dist` |
 | `frontend/` | `npm run preview` | Serve a versão gerada pelo `build` |
+| `frontend/` | `npm run lint` | Procura erros no código com o ESLint (requer Node 20.19 ou mais novo) |
+| `frontend/` | `npm run format` | Formata todos os arquivos com o Prettier |
+| `frontend/` | `npm run format:check` | Só confere se a formatação está em dia, sem alterar nada |
 
 ### Problemas comuns
 
@@ -248,6 +251,7 @@ O download de anexos exige login, então não usa um link `<a href>` comum (que 
 - Para aparecer no menu, acrescente um item em `src/components/layout/navItems.js`, informando quais perfis o enxergam.
 - Reaproveite os componentes de `src/components/ui/`, as constantes de `src/constants/` e crie as chamadas HTTP em `src/services/`.
 - Use os estilos do `src/styles/global.css`: além dos componentes, ele tem classes de layout reutilizáveis, como `card`, `detail-grid`, `info-list`, `actions` e `timeline`. Se a tela precisar de um estilo novo, acrescente uma classe genérica no `global.css` usando as variáveis de cor do `:root`, em vez de criar um CSS só para a tela (o CSS importado por uma tela vale para o app inteiro).
+- Antes de commitar, rode `npm run format` e `npm run lint` dentro de `frontend/`. No VS Code, as extensões **ESLint** e **Prettier** mostram os avisos enquanto você digita e, com *Format On Save* ligado, formatam o arquivo ao salvar.
 
 ---
 
@@ -458,3 +462,4 @@ Os números consideram os chamados do cliente logado, os atribuídos ao técnico
 - **Busca sem acento no JavaScript, contagens no banco:** comparar textos sem acento e calcular datas usam funções diferentes em cada banco; já `COUNT`/`GROUP BY` é SQL padrão. Assim a API continua portátil entre bancos.
 - **PUT e PATCH:** usuários e categorias usam PUT, o contrato que o front já usava; as ações do chamado usam PATCH porque cada uma altera um único campo, com regras próprias.
 - **Um único CSS (`global.css`):** todas as telas usam as mesmas classes e variáveis de cor, sem CSS por tela. Isso mantém o visual igual em todo o sistema e evita que o estilo de uma tela vaze para as outras.
+- **Padrão de código com ESLint e Prettier (front):** o Prettier formata todos os arquivos do mesmo jeito (2 espaços, sem ponto e vírgula, aspas simples) e o ESLint aponta erros como imports sem uso e uso incorreto de hooks antes de o código rodar.
