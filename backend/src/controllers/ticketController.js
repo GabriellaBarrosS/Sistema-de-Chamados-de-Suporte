@@ -2,6 +2,7 @@ import { sequelize, Ticket, Category, History } from '../models/index.js'
 import { STATUS, PRIORIDADES } from '../models/constants.js'
 import HttpError from '../utils/HttpError.js'
 import { normalizar } from '../utils/texto.js'
+import { proximosStatus } from '../services/fluxoChamado.js'
 
 const INCLUDE_BASICO = [
   { association: 'categoria', attributes: ['id', 'nome'] },
@@ -64,8 +65,8 @@ export async function listar(req, res) {
   res.json(chamados.map(chamadoPublico))
 }
 
-export async function detalhar(req, res) {
-  const chamado = await buscarChamadoVisivel(req.params.id, req.user, [
+export async function montarDetalhe(id, user) {
+  const chamado = await buscarChamadoVisivel(id, user, [
     ...INCLUDE_BASICO,
     {
       association: 'historico',
@@ -73,10 +74,11 @@ export async function detalhar(req, res) {
     },
   ])
 
-  res.json({
+  return {
     ...chamadoPublico(chamado),
+    proximosStatus: proximosStatus(chamado, user),
     historico: chamado.historico
-      .sort((a, b) => a.criadoEm - b.criadoEm)
+      .sort((a, b) => a.criadoEm - b.criadoEm || a.id - b.id)
       .map((h) => ({
         id: h.id,
         acao: h.acao,
@@ -86,7 +88,11 @@ export async function detalhar(req, res) {
         usuario: { id: h.usuario.id, nome: h.usuario.nome },
         criadoEm: h.criadoEm,
       })),
-  })
+  }
+}
+
+export async function detalhar(req, res) {
+  res.json(await montarDetalhe(req.params.id, req.user))
 }
 
 export async function criar(req, res) {
