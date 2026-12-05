@@ -1,4 +1,4 @@
-export default function StantCard({ label, value, hint}) {
+export default function StatCard({ label, value, hint}) {
     return (
         <div className="stat-card">
             <div className="stat-label">{label}</div>

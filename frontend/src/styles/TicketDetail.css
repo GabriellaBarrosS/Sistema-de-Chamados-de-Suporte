@@ -89,7 +89,7 @@
 .ticket-detail-wrapper .btn-fechado { --cor-botao: #6c757d; background-color: var(--cor-botao); color: #fff; }
 .ticket-detail-wrapper .btn-primary { --cor-botao: #007bff; background-color: var(--cor-botao); color: #fff; }
 
-/* Timeline (Pessoa 1) */
+/* Timeline */
 .ticket-detail-wrapper .timeline {
   margin-top: 20px;
   border-left: 2px solid #007bff;

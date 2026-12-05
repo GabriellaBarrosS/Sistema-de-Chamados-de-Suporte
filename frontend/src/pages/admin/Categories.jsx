@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { listCategories, createCategory, updateCategory, deleteCategory } from '../../services/categoryService'
 import { getErrorMessage } from '../../services/api'
 import Table from '../../components/ui/Table'
