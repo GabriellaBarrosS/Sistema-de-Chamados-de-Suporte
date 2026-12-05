@@ -26,8 +26,12 @@ const formatDate = (iso) =>
 
 export default function TicketList({title, emptyMessage, showClient = false, canCreate = false, onlyMine = false}) { 
     const navigate = useNavigate()
-    const {state} = useLocation()
-    const flash = state?.flash
+    const location = useLocation()
+    const [flash] = useState(location.state?.flash)
+
+    useEffect(() => {
+        if (location.state?.flash) navigate(location.pathname, { replace: true, state: null })
+    }, [location.pathname, location.state, navigate])
 
     const [filters, setFilters] = useState(EMPTY_FILTERS)
     const [busca, setBusca] = useState('')
@@ -85,6 +89,7 @@ const columns = [
         {key: 'titulo', header: 'Titulo', render: (t) => <Link to={`/chamados/${t.id}`}>{t.titulo}</Link>},
     {key: 'categoria', header: 'Categoria', render: (t) => t.categoria?.nome || '-' }, 
     {key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
+    {key: 'prioridade', header: 'Prioridade', render: (t) => <PriorityBadge prioridade={t.prioridade} /> },
     ...(showClient
     ? [{ key: 'cliente', header: 'Cliente', render: (t) => t.cliente?.nome || '—' }] : []),
     {key: 'criadoEm', header: 'Aberto em', render: (t) => formatDate(t.criadoEm)},

@@ -18,7 +18,7 @@ const PRIORIDADE_OPTIONS = Object.entries(PRIORIDADES).map(([value, p]) => ({ va
 
 function validate(form) {
     const errors = {}
-    if (form.titulo.trim(). length < 3) errors.titulo = 'O título deve ter pelo menos 3 caracteres'
+    if (form.titulo.trim().length < 3) errors.titulo = 'O título deve ter pelo menos 3 caracteres'
     if (form.descricao.trim().length < 10) errors.descricao = 'A descrição deve ter pelo menos 10 caracteres'
     if (!form.categoriaId) errors.categoriaId = 'Selecione uma categoria'
     if (!form.prioridade) errors.prioridade = 'Selecione uma prioridade'
@@ -136,7 +136,6 @@ export default function NewTicket() {
             <div className="form-actions">
                 <Button type="button" variant="secondary"
                     onClick={() => { setForm(EMPTY)
-                        setForm(EMPTY) 
                         setErrors({})
                         setSubmitError('')
                     }}

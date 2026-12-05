@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { ROLES } from '../constants'
 import { useAuth } from '../contexts/AuthContext'
@@ -23,8 +24,15 @@ return user ? <Navigate to="/" replace /> : children
  
 // Leva o usuário para a primeira página do menu do seu perfil
 function Inicio() {
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const primeiro = NAV_ITEMS.find((i) => i.roles.includes(user.perfil))
+  
+  useEffect(() => {
+    if (!primeiro) logout()
+  }, [primeiro, logout])
+
+  if (!primeiro) return null
+
   return <Navigate to={primeiro.to} replace />
 }
  

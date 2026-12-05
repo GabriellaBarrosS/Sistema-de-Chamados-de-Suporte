@@ -7,7 +7,7 @@ import StatCard from '../components/ui/StatCard'
 import BarChart from '../components/ui/BarChart'
 import DonutChart from '../components/ui/DonutChart'
 
-const toItems = (constantes, totais = []) =>
+const toItems = (constantes, totais = {}) =>
     Object.entries(constantes).map(([key, c]) => ({
         key,
         label: c.label,
