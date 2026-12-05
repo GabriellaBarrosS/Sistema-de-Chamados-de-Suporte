@@ -13,6 +13,7 @@ import Categories from '../pages/admin/Categories'
 import NewTicket from '../pages/tickets/NewTicket'
 import TicketList from '../pages/tickets/TicketList'
 import Dashboard from '../pages/Dashboard'
+import TicketDetail from '../pages/tickets/TicketDetail'
 
  
 function PublicOnly({ children }) {
@@ -37,6 +38,8 @@ export default function AppRoutes() {
         <Route path="/" element={<Inicio />} />
         <Route element={<AppLayout />}>
           <Route path="/acesso-negado" element={<Forbidden />} />
+          
+          <Route path="/chamados/:id" element={<TicketDetail />} />
  
           {/* Telas do cliente */}
           <Route element={<ProtectedRoute roles={[ROLES.CLIENTE]} />}>

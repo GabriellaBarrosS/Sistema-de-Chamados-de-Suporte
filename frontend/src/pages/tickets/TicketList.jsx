@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { listTickets } from '../../services/ticketService'
 import { listCategories } from '../../services/categoryService'
 import { getErrorMessage } from '../../services/api'
@@ -82,7 +82,7 @@ const clearFilters = () => {
 
 const columns = [
     {key: 'id', header: '#'},
-    {key: 'titulo', header: 'Titulo'},
+        {key: 'titulo', header: 'Titulo', render: (t) => <Link to={`/chamados/${t.id}`}>{t.titulo}</Link>},
     {key: 'categoria', header: 'Categoria', render: (t) => t.categoria?.nome || '-' }, 
     {key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
     ...(showClient
