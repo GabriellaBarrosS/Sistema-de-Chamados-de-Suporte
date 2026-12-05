@@ -19,13 +19,17 @@ export default function AppLayout() {
         <h2>Chamados</h2>
         <nav>
           {items.map((i) => (
-            <NavLink key={i.to} to={i.to}>{i.label}</NavLink>
+            <NavLink key={i.to} to={i.to}>
+              {i.label}
+            </NavLink>
           ))}
         </nav>
         <div className="sidebar-user">
           <div>{user.nome}</div>
           <small>{ROLE_LABELS[user.perfil]}</small>
-          <button className="link-button" onClick={sair}>Sair</button>
+          <button className="link-button" onClick={sair}>
+            Sair
+          </button>
         </div>
       </aside>
       <main className="content">

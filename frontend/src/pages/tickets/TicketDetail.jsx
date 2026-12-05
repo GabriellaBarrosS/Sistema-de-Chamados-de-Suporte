@@ -97,7 +97,9 @@ export default function TicketDetail() {
       <>
         <div className="page-header">
           <h1 className="page-title">Chamado</h1>
-          <Button variant="secondary" onClick={() => navigate(-1)}>Voltar</Button>
+          <Button variant="secondary" onClick={() => navigate(-1)}>
+            Voltar
+          </Button>
         </div>
         <div className="alert alert-error">{erro}</div>
       </>
@@ -151,10 +153,16 @@ export default function TicketDetail() {
         <h1 className="page-title">
           Chamado #{chamado.id}: {chamado.titulo}
         </h1>
-        <Button variant="secondary" onClick={() => navigate(-1)}>Voltar</Button>
+        <Button variant="secondary" onClick={() => navigate(-1)}>
+          Voltar
+        </Button>
       </div>
 
-      {erro && <div className="alert alert-error" role="alert">{erro}</div>}
+      {erro && (
+        <div className="alert alert-error" role="alert">
+          {erro}
+        </div>
+      )}
 
       <div className="detail-grid">
         {/* Coluna principal: descrição e conversa */}
@@ -210,11 +218,15 @@ export default function TicketDetail() {
             <h2 id="titulo-informacoes">Informações</h2>
             <dl className="info-list">
               <dt>Status</dt>
-              <dd><StatusBadge status={chamado.status} /></dd>
+              <dd>
+                <StatusBadge status={chamado.status} />
+              </dd>
               {!podeMudarPrioridade && (
                 <>
                   <dt>Prioridade</dt>
-                  <dd><PriorityBadge prioridade={chamado.prioridade} /></dd>
+                  <dd>
+                    <PriorityBadge prioridade={chamado.prioridade} />
+                  </dd>
                 </>
               )}
               <dt>Categoria</dt>
@@ -288,10 +300,18 @@ export default function TicketDetail() {
                       </div>
                     </div>
                     <div className="row-actions">
-                      <Button variant="secondary" onClick={() => handleAbrirAnexo(anexo, false)} aria-label={`Visualizar ${anexo.nome}`}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => handleAbrirAnexo(anexo, false)}
+                        aria-label={`Visualizar ${anexo.nome}`}
+                      >
                         Visualizar
                       </Button>
-                      <Button variant="secondary" onClick={() => handleAbrirAnexo(anexo, true)} aria-label={`Baixar ${anexo.nome}`}>
+                      <Button
+                        variant="secondary"
+                        onClick={() => handleAbrirAnexo(anexo, true)}
+                        aria-label={`Baixar ${anexo.nome}`}
+                      >
                         Baixar
                       </Button>
                     </div>

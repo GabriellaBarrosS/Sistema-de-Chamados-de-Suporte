@@ -11,8 +11,7 @@ export const changePriority = (id, prioridade) =>
 export const assignTechnician = (id, tecnicoId) =>
   api.patch(`/tickets/${id}/tecnico`, { tecnicoId }).then((r) => r.data)
 
-export const addComment = (id, mensagem) =>
-  api.post(`/tickets/${id}/comentarios`, { mensagem }).then((r) => r.data)
+export const addComment = (id, mensagem) => api.post(`/tickets/${id}/comentarios`, { mensagem }).then((r) => r.data)
 
 export function uploadAttachment(id, arquivo) {
   const form = new FormData()

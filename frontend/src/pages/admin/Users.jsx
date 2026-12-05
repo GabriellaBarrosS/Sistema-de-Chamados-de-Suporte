@@ -34,10 +34,18 @@ export default function Users() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const openNew = () => { setFormError(''); setModal({ ...EMPTY }) }
-  const openEdit = (u) => { setFormError(''); setModal({ id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, senha: '' }) }
+  const openNew = () => {
+    setFormError('')
+    setModal({ ...EMPTY })
+  }
+  const openEdit = (u) => {
+    setFormError('')
+    setModal({ id: u.id, nome: u.nome, email: u.email, perfil: u.perfil, senha: '' })
+  }
   const onChange = (e) => setModal({ ...modal, [e.target.name]: e.target.value })
 
   async function save(e) {
@@ -78,8 +86,12 @@ export default function Users() {
       header: 'Ações',
       render: (u) => (
         <div className="row-actions">
-          <Button variant="secondary" onClick={() => openEdit(u)}>Editar</Button>
-          <Button variant="danger" disabled={u.id === me.id} onClick={() => setToDelete(u)}>Excluir</Button>
+          <Button variant="secondary" onClick={() => openEdit(u)}>
+            Editar
+          </Button>
+          <Button variant="danger" disabled={u.id === me.id} onClick={() => setToDelete(u)}>
+            Excluir
+          </Button>
         </div>
       ),
     },
@@ -101,8 +113,12 @@ export default function Users() {
         onClose={() => setModal(null)}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModal(null)}>Cancelar</Button>
-            <Button type="submit" form="user-form" loading={saving}>Salvar</Button>
+            <Button variant="secondary" onClick={() => setModal(null)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="user-form" loading={saving}>
+              Salvar
+            </Button>
           </>
         }
       >
@@ -131,8 +147,12 @@ export default function Users() {
         onClose={() => setToDelete(null)}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="danger" onClick={confirmDelete}>Excluir</Button>
+            <Button variant="secondary" onClick={() => setToDelete(null)}>
+              Cancelar
+            </Button>
+            <Button variant="danger" onClick={confirmDelete}>
+              Excluir
+            </Button>
           </>
         }
       >
