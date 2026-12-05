@@ -1,10 +1,8 @@
 import { Category, Ticket } from '../models/index.js'
 import HttpError from '../utils/HttpError.js'
+import { normalizar } from '../utils/texto.js'
 
 const categoriaPublica = (c) => ({ id: c.id, nome: c.nome, descricao: c.descricao })
-
-const normalizar = (texto) =>
-  String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
 
 async function nomeEmUso(nome, ignorarId = null) {
   const categorias = await Category.findAll({ attributes: ['id', 'nome'] })
