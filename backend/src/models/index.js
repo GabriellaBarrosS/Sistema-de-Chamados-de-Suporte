@@ -15,7 +15,7 @@ export const User = sequelize.define(
   {
     ...opcoes,
     tableName: 'usuarios',
-    defaultScope: { attributes: { exclude: ['senhaHash'] } }, // nunca devolve a senha
+    defaultScope: { attributes: { exclude: ['senhaHash'] } },
     scopes: { comSenha: { attributes: { include: ['senhaHash'] } } },
   },
 )
@@ -52,10 +52,10 @@ export const Comment = sequelize.define(
 export const Attachment = sequelize.define(
   'Attachment',
   {
-    nome: { type: DataTypes.STRING, allowNull: false }, // nome original
-    arquivo: { type: DataTypes.STRING, allowNull: false }, // nome salvo em disco
+    nome: { type: DataTypes.STRING, allowNull: false },
+    arquivo: { type: DataTypes.STRING, allowNull: false },
     mimetype: { type: DataTypes.STRING, allowNull: false },
-    tamanho: { type: DataTypes.INTEGER, allowNull: false }, // em bytes
+    tamanho: { type: DataTypes.INTEGER, allowNull: false },
   },
   { ...opcoes, tableName: 'anexos' },
 )
@@ -63,8 +63,8 @@ export const Attachment = sequelize.define(
 export const History = sequelize.define(
   'History',
   {
-    acao: { type: DataTypes.STRING, allowNull: false }, // ex.: 'status', 'prioridade', 'criado'
-    descricao: { type: DataTypes.STRING, allowNull: false }, // texto pronto para a timeline
+    acao: { type: DataTypes.STRING, allowNull: false },
+    descricao: { type: DataTypes.STRING, allowNull: false },
     de: { type: DataTypes.STRING, allowNull: true },
     para: { type: DataTypes.STRING, allowNull: true },
   },

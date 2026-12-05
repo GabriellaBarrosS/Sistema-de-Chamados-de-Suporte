@@ -3,6 +3,8 @@ import { STATUS, PRIORIDADES } from '../models/constants.js'
 import HttpError from '../utils/HttpError.js'
 import { normalizar } from '../utils/texto.js'
 import { proximosStatus } from '../services/fluxoChamado.js'
+import { comentarioPublico } from './commentController.js'
+import { anexoPublico } from './attachmentController.js'
 
 const INCLUDE_BASICO = [
   { association: 'categoria', attributes: ['id', 'nome'] },
@@ -72,13 +74,25 @@ export async function montarDetalhe(id, user) {
       association: 'historico',
       include: [{ association: 'usuario', attributes: ['id', 'nome'] }],
     },
+    {
+      association: 'comentarios',
+      include: [{ association: 'autor', attributes: ['id', 'nome', 'perfil'] }],
+    },
+    {
+      association: 'anexos',
+      include: [{ association: 'enviadoPor', attributes: ['id', 'nome'] }],
+    },
   ])
+
+  const porData = (a, b) => a.criadoEm - b.criadoEm || a.id - b.id
 
   return {
     ...chamadoPublico(chamado),
     proximosStatus: proximosStatus(chamado, user),
+    comentarios: chamado.comentarios.sort(porData).map(comentarioPublico),
+    anexos: chamado.anexos.sort(porData).map(anexoPublico),
     historico: chamado.historico
-      .sort((a, b) => a.criadoEm - b.criadoEm || a.id - b.id)
+      .sort(porData)
       .map((h) => ({
         id: h.id,
         acao: h.acao,
