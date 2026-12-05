@@ -1,161 +1,158 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useAuth } from '../../contexts/AuthContext';
+import {
+  getTicket,
+  changeStatus,
+  changePriority,
+  addComment,
+  uploadAttachment,
+  openAttachment,
+  downloadAttachment,
+} from '../../services/ticketService';
+import { getErrorMessage } from '../../services/api';
+import { STATUS, PRIORIDADES, ROLE_LABELS } from '../../constants';
 import '../../styles/TicketDetail.css';
 
+const formatarData = (iso) => {
+  const d = new Date(iso);
+  return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+};
+
+const formatarTamanho = (bytes) =>
+  bytes < 1024 * 1024 ? (bytes / 1024).toFixed(1) + ' KB' : (bytes / 1024 / 1024).toFixed(1) + ' MB';
+
+const corPrioridade = {
+  baixa: '#28a745',
+  media: '#ffc107',
+  alta: '#fd7e14',
+  critica: 'red',
+};
+
+const classeBotao = {
+  aberto: 'btn-aberto',
+  em_andamento: 'btn-andamento',
+  aguardando: 'btn-aguardando',
+  resolvido: 'btn-resolvido',
+  fechado: 'btn-fechado',
+};
+
+function rotuloAcao(destino, chamado, perfil) {
+  switch (destino) {
+    case 'em_andamento':
+      return chamado.status === 'aberto' ? 'Iniciar Atendimento (Em Andamento)' : 'Retomar Atendimento';
+    case 'aguardando':
+      return 'Aguardar Retorno';
+    case 'resolvido':
+      return 'Marcar como Resolvido';
+    case 'fechado':
+      return perfil === 'cliente' ? 'Confirmar Solução e Fechar' : 'Encerrar Chamado (Fechado)';
+    case 'aberto':
+      return perfil === 'cliente' ? 'Problema Persiste (Reabrir)' : 'Reabrir Chamado';
+    default:
+      return STATUS[destino]?.label || destino;
+  }
+}
+
 export default function TicketDetail() {
-  // Simulador de perfil logado (facilita testar as regras de permissão)
-  const [perfilLogado, setPerfilLogado] = useState('ANALISTA');
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
 
-  const usuariosSimulados = {
-    CLIENTE: { nome: 'Ana Silva', perfil: 'CLIENTE' },
-    ANALISTA: { nome: 'Carlos Souza', perfil: 'ANALISTA' },
-    ADMINISTRADOR: { nome: 'Admin Sistema', perfil: 'ADMINISTRADOR' },
-  };
-
-  // Estado principal do Chamado (Dados iniciais da Paloma)
-  const [chamado, setChamado] = useState({
-    id: 1042,
-    titulo: 'Erro no Sistema de Login',
-    descricao: 'Usuários relatam falha ao tentar autenticar na página principal após a última atualização.',
-    status: 'EM_ANDAMENTO',
-    prioridade: 'Alta',
-  });
-
-  // Estado da Timeline (Pessoa 1)
-  const [historico, setHistorico] = useState([
-    {
-      id: 1,
-      acao: 'Chamado criado',
-      usuario: 'Ana Silva',
-      data: '13/11/2026 às 08:30',
-    },
-    {
-      id: 2,
-      acao: 'Status alterado para "Em Andamento"',
-      usuario: 'Carlos Souza',
-      data: '13/11/2026 às 10:15',
-    },
-  ]);
-
-  // Estado dos Anexos (Pessoa 2)
-  const [anexos, setAnexos] = useState([
-    {
-      id: 1,
-      nome: 'print_erro_login.png',
-      tamanho: '420 KB',
-      url: 'https://via.placeholder.com/600x400.png?text=Print+Erro+Login',
-      enviadoPor: 'Ana Silva',
-    },
-  ]);
-
-  // Estado dos Comentários (Pessoa 2)
-  const [comentarios, setComentarios] = useState([
-    {
-      id: 1,
-      autor: 'Ana Silva',
-      perfil: 'CLIENTE',
-      mensagem: 'Segue em anexo o print da tela travada no momento do login.',
-      data: '13/11/2026 às 08:32',
-    },
-    {
-      id: 2,
-      autor: 'Carlos Souza',
-      perfil: 'ANALISTA',
-      mensagem: 'Olá Ana, já identifiquei a falha na autenticação e estou aplicando a correção.',
-      data: '13/11/2026 às 10:16',
-    },
-  ]);
+  const [chamado, setChamado] = useState(null);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState('');
+  const [salvando, setSalvando] = useState(false);
 
   const [novoComentario, setNovoComentario] = useState('');
 
-  // Função auxiliar de data/hora atual formatada
-  const getDataAtual = () => {
-    const agora = new Date();
-    return agora.toLocaleDateString('pt-BR') + ' às ' + agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    setErro('');
+    try {
+      setChamado(await getTicket(id));
+    } catch (err) {
+      setErro(getErrorMessage(err, 'Não foi possível carregar o chamado.'));
+    } finally {
+      setCarregando(false);
+    }
+  }, [id]);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const executar = async (acao) => {
+    setSalvando(true);
+    setErro('');
+    try {
+      await acao();
+    } catch (err) {
+      setErro(getErrorMessage(err, 'Não foi possível concluir a ação.'));
+    } finally {
+      setSalvando(false);
+    }
   };
 
-  // --- FUNÇÕES DA PESSOA 1 (Status, Prioridade e Timeline) ---
-  const handleAlterarStatus = (novoStatus, labelStatus) => {
-    setChamado((prev) => ({ ...prev, status: novoStatus }));
-    setHistorico((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        acao: `Status alterado para "${labelStatus}"`,
-        usuario: usuariosSimulados[perfilLogado].nome,
-        data: getDataAtual(),
-      },
-    ]);
-  };
+  if (carregando && !chamado) return <p className="muted">Carregando...</p>;
+  if (!chamado) {
+    return (
+      <div className="ticket-detail-wrapper">
+        <div className="alert alert-error">{erro}</div>
+        <button className="voltar" onClick={() => navigate(-1)}>
+          ← Voltar
+        </button>
+      </div>
+    );
+  }
 
-  const handleAlterarPrioridade = (novaPrioridade) => {
-    setChamado((prev) => ({ ...prev, prioridade: novaPrioridade }));
-    setHistorico((prev) => [
-      ...prev,
-      {
-        id: Date.now(),
-        acao: `Prioridade alterada para "${novaPrioridade}"`,
-        usuario: usuariosSimulados[perfilLogado].nome,
-        data: getDataAtual(),
-      },
-    ]);
-  };
+  const perfil = user.perfil;
+  const ehSuporte = perfil === 'tecnico' || perfil === 'admin';
+  const comOutroTecnico = perfil === 'tecnico' && chamado.tecnico && chamado.tecnico.id !== user.id;
+  const fechado = chamado.status === 'fechado';
+  const podeParticipar = !fechado && !comOutroTecnico; 
+  const podeMudarPrioridade = ehSuporte && podeParticipar;
 
-  // --- FUNÇÕES DA PESSOA 2 (Anexos e Comentários) ---
+  const handleAlterarStatus = (novoStatus) =>
+    executar(async () => setChamado(await changeStatus(chamado.id, novoStatus)));
+
+  const handleAlterarPrioridade = (novaPrioridade) =>
+    executar(async () => setChamado(await changePriority(chamado.id, novaPrioridade)));
+
   const handleUploadAnexo = (e) => {
     const arquivo = e.target.files[0];
-    if (!arquivo) return;
-
-    const novoAnexo = {
-      id: Date.now(),
-      nome: arquivo.name,
-      tamanho: (arquivo.size / 1024).toFixed(1) + ' KB',
-      url: URL.createObjectURL(arquivo),
-      enviadoPor: usuariosSimulados[perfilLogado].nome,
-    };
-
-    setAnexos((prev) => [...prev, novoAnexo]);
     e.target.value = '';
+    if (!arquivo) return;
+    executar(async () => {
+      await uploadAttachment(chamado.id, arquivo);
+      setChamado(await getTicket(chamado.id));
+    });
   };
 
   const handleEnviarComentario = (e) => {
     e.preventDefault();
     if (!novoComentario.trim()) return;
-
-    const comentarioObj = {
-      id: Date.now(),
-      autor: usuariosSimulados[perfilLogado].nome,
-      perfil: perfilLogado,
-      mensagem: novoComentario,
-      data: getDataAtual(),
-    };
-
-    setComentarios((prev) => [...prev, comentarioObj]);
-    setNovoComentario('');
+    executar(async () => {
+      const comentario = await addComment(chamado.id, novoComentario);
+      setChamado((prev) => ({ ...prev, comentarios: [...prev.comentarios, comentario] }));
+      setNovoComentario('');
+    });
   };
 
-  // Cor da prioridade
-  const corPrioridade = {
-    Baixa: '#28a745',
-    Média: '#ffc107',
-    Alta: 'red',
-  };
+  const handleAbrirAnexo = (anexo, baixar) =>
+    (baixar ? downloadAttachment(anexo) : openAttachment(anexo)).catch((err) =>
+      setErro(getErrorMessage(err, 'Não foi possível abrir o anexo.')),
+    );
 
   return (
     <div className="ticket-detail-wrapper">
-      {/* Barra para testar os perfis exigidos no trabalho */}
-      <div className="perfil-simulador">
-        <span>
-          <strong>Simular Perfil Logado:</strong> ({usuariosSimulados[perfilLogado].nome})
-        </span>
-        <select value={perfilLogado} onChange={(e) => setPerfilLogado(e.target.value)} style={{ padding: '4px 8px' }}>
-          <option value="CLIENTE">Cliente</option>
-          <option value="ANALISTA">Analista</option>
-          <option value="ADMINISTRADOR">Administrador</option>
-        </select>
-      </div>
-
       <div className="container">
-        {/* === PESSOA 1: Cabeçalho e Informações Gerais === */}
+        <button className="voltar" onClick={() => navigate(-1)}>
+          ← Voltar
+        </button>
+
+        {erro && <div className="alert alert-error">{erro}</div>}
+
         <h2>
           Chamado #{chamado.id}: {chamado.titulo}
         </h2>
@@ -168,152 +165,152 @@ export default function TicketDetail() {
         <div style={{ display: 'flex', gap: '30px', flexWrap: 'wrap' }}>
           <div className="info-grupo">
             <label>Status Atual:</label>
-            <span style={{ fontWeight: 'bold', color: '#007bff' }}>{chamado.status.replace('_', ' ')}</span>
+            <span style={{ fontWeight: 'bold', color: '#007bff' }}>{STATUS[chamado.status]?.label}</span>
           </div>
 
           <div className="info-grupo">
             <label>Prioridade Atual:</label>
-            {perfilLogado === 'ANALISTA' || perfilLogado === 'ADMINISTRADOR' ? (
+            {podeMudarPrioridade ? (
               <select
                 value={chamado.prioridade}
                 onChange={(e) => handleAlterarPrioridade(e.target.value)}
+                disabled={salvando}
                 style={{ padding: '4px 8px', fontWeight: 'bold', color: corPrioridade[chamado.prioridade] }}
               >
-                <option value="Baixa">Baixa</option>
-                <option value="Média">Média</option>
-                <option value="Alta">Alta</option>
+                {Object.entries(PRIORIDADES).map(([valor, p]) => (
+                  <option key={valor} value={valor}>
+                    {p.label}
+                  </option>
+                ))}
               </select>
             ) : (
-              <span style={{ color: corPrioridade[chamado.prioridade], fontWeight: 'bold' }}>{chamado.prioridade}</span>
+              <span style={{ color: corPrioridade[chamado.prioridade], fontWeight: 'bold' }}>
+                {PRIORIDADES[chamado.prioridade]?.label}
+              </span>
             )}
+          </div>
+
+          <div className="info-grupo">
+            <label>Categoria:</label>
+            <span>{chamado.categoria?.nome || '-'}</span>
+          </div>
+
+          <div className="info-grupo">
+            <label>Cliente:</label>
+            <span>{chamado.cliente?.nome || '-'}</span>
+          </div>
+
+          <div className="info-grupo">
+            <label>Técnico:</label>
+            <span>{chamado.tecnico?.nome || 'Não atribuído'}</span>
           </div>
         </div>
 
-        {/* === PESSOA 1: Controles de Status (Fluxo e Permissões) === */}
         <div className="acoes">
           <label style={{ marginBottom: '8px', display: 'block', fontWeight: 'bold' }}>
-            Ações Disponíveis ({perfilLogado}):
+            Ações Disponíveis ({ROLE_LABELS[perfil]}):
           </label>
 
-          {/* Regras para Analista e Administrador */}
-          {(perfilLogado === 'ANALISTA' || perfilLogado === 'ADMINISTRADOR') && (
-            <>
-              {chamado.status === 'ABERTO' && (
-                <button className="btn btn-andamento" onClick={() => handleAlterarStatus('EM_ANDAMENTO', 'Em Andamento')}>
-                  Iniciar Atendimento (Em Andamento)
-                </button>
-              )}
-              {chamado.status === 'EM_ANDAMENTO' && (
-                <button className="btn btn-resolvido" onClick={() => handleAlterarStatus('RESOLVIDO', 'Resolvido')}>
-                  Marcar como Resolvido
-                </button>
-              )}
-              {chamado.status === 'RESOLVIDO' && (
-                <button className="btn btn-fechado" onClick={() => handleAlterarStatus('FECHADO', 'Fechado')}>
-                  Encerrar Chamado (Fechado)
-                </button>
-              )}
-              {chamado.status === 'FECHADO' && (
-                <button className="btn btn-aberto" onClick={() => handleAlterarStatus('ABERTO', 'Aberto')}>
-                  Reabrir Chamado
-                </button>
-              )}
-            </>
-          )}
+          {chamado.proximosStatus.map((destino) => (
+            <button
+              key={destino}
+              className={`btn ${classeBotao[destino]}`}
+              onClick={() => handleAlterarStatus(destino)}
+              disabled={salvando}
+            >
+              {rotuloAcao(destino, chamado, perfil)}
+            </button>
+          ))}
 
-          {/* Regras para Cliente */}
-          {perfilLogado === 'CLIENTE' && (
-            <>
-              {chamado.status === 'RESOLVIDO' && (
-                <>
-                  <button className="btn btn-fechado" onClick={() => handleAlterarStatus('FECHADO', 'Fechado')}>
-                    Confirmar Solução e Fechar
-                  </button>
-                  <button className="btn btn-aberto" onClick={() => handleAlterarStatus('ABERTO', 'Aberto')}>
-                    Problema Persiste (Reabrir)
-                  </button>
-                </>
-              )}
-              {chamado.status !== 'RESOLVIDO' && chamado.status !== 'FECHADO' && (
-                <span style={{ fontSize: '13px', color: '#666' }}>
-                  Aguardando atendimento do analista para liberar ações de encerramento.
-                </span>
-              )}
-              {chamado.status === 'FECHADO' && (
-                <span style={{ fontSize: '13px', color: '#666' }}>Este chamado já foi finalizado.</span>
-              )}
-            </>
+          {chamado.proximosStatus.length === 0 && (
+            <span style={{ fontSize: '13px', color: '#666' }}>
+              {fechado
+                ? 'Este chamado já foi finalizado.'
+                : comOutroTecnico
+                  ? `Este chamado está sendo atendido por ${chamado.tecnico.nome}.`
+                  : 'Aguardando atendimento do suporte para liberar ações de encerramento.'}
+            </span>
           )}
         </div>
 
-        {/* === PESSOA 2: Seção de Anexos === */}
-        <h3>Anexos ({anexos.length})</h3>
+        <h3>Anexos ({chamado.anexos.length})</h3>
         <div className="anexos-box">
-          <label className="upload-label">
-            + Anexar Arquivo (Imagem / PDF)
-            <input type="file" accept="image/*,.pdf" onChange={handleUploadAnexo} style={{ display: 'none' }} />
-          </label>
+          {podeParticipar && (
+            <label className="upload-label">
+              {salvando ? 'Enviando...' : '+ Anexar Arquivo (Imagem / PDF)'}
+              <input
+                type="file"
+                accept="image/*,.pdf"
+                onChange={handleUploadAnexo}
+                disabled={salvando}
+                style={{ display: 'none' }}
+              />
+            </label>
+          )}
 
-          {anexos.length === 0 ? (
+          {chamado.anexos.length === 0 ? (
             <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>Nenhum anexo enviado.</p>
           ) : (
-            anexos.map((anexo) => (
+            chamado.anexos.map((anexo) => (
               <div key={anexo.id} className="anexo-item">
                 <div>
                   <strong style={{ fontSize: '14px' }}>{anexo.nome}</strong>
                   <div style={{ fontSize: '12px', color: '#777' }}>
-                    {anexo.tamanho} • Enviado por {anexo.enviadoPor}
+                    {formatarTamanho(anexo.tamanho)} • Enviado por {anexo.enviadoPor.nome}
                   </div>
                 </div>
                 <div className="anexo-links">
-                  <a href={anexo.url} target="_blank" rel="noopener noreferrer">
+                  <button type="button" onClick={() => handleAbrirAnexo(anexo, false)}>
                     Visualizar
-                  </a>
-                  <a href={anexo.url} download={anexo.nome}>
+                  </button>
+                  <button type="button" onClick={() => handleAbrirAnexo(anexo, true)}>
                     Download
-                  </a>
+                  </button>
                 </div>
               </div>
             ))
           )}
         </div>
 
-        {/* === PESSOA 2: Seção de Comentários === */}
-        <h3>Comentários ({comentarios.length})</h3>
+        <h3>Comentários ({chamado.comentarios.length})</h3>
         <div className="comentarios-lista">
-          {comentarios.map((c) => (
-            <div key={c.id} className={`comentario-card ${c.perfil === 'ANALISTA' ? 'analista' : ''}`}>
+          {chamado.comentarios.length === 0 && (
+            <p style={{ fontSize: '14px', color: '#666', margin: 0 }}>Nenhum comentário ainda.</p>
+          )}
+          {chamado.comentarios.map((c) => (
+            <div key={c.id} className={`comentario-card ${c.autor.perfil !== 'cliente' ? 'analista' : ''}`}>
               <div className="comentario-header">
                 <span>
-                  <strong>{c.autor}</strong>
-                  <span className="badge-perfil">{c.perfil}</span>
+                  <strong>{c.autor.nome}</strong>
+                  <span className="badge-perfil">{ROLE_LABELS[c.autor.perfil]}</span>
                 </span>
-                <span>{c.data}</span>
+                <span>{formatarData(c.criadoEm)}</span>
               </div>
               <p style={{ margin: 0, fontSize: '14px' }}>{c.mensagem}</p>
             </div>
           ))}
         </div>
 
-        <form className="comentario-form" onSubmit={handleEnviarComentario}>
-          <textarea
-            rows="3"
-            placeholder="Escreva um comentário..."
-            value={novoComentario}
-            onChange={(e) => setNovoComentario(e.target.value)}
-          />
-          <button type="submit" className="btn btn-primary">
-            Enviar Comentário
-          </button>
-        </form>
+        {podeParticipar && (
+          <form className="comentario-form" onSubmit={handleEnviarComentario}>
+            <textarea
+              rows="3"
+              placeholder="Escreva um comentário..."
+              value={novoComentario}
+              onChange={(e) => setNovoComentario(e.target.value)}
+            />
+            <button type="submit" className="btn btn-primary" disabled={salvando || !novoComentario.trim()}>
+              Enviar Comentário
+            </button>
+          </form>
+        )}
 
-        {/* === PESSOA 1: Histórico de Alterações (Timeline) === */}
         <h3>Histórico de Alterações (Timeline)</h3>
         <div className="timeline">
-          {historico.map((item) => (
+          {chamado.historico.map((item) => (
             <div key={item.id} className="timeline-item">
-              <strong>{item.acao}</strong> por {item.usuario}
-              <div className="timeline-data">{item.data}</div>
+              <strong>{item.descricao}</strong> por {item.usuario.nome}
+              <div className="timeline-data">{formatarData(item.criadoEm)}</div>
             </div>
           ))}
         </div>
