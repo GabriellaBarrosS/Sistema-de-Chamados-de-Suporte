@@ -13,7 +13,7 @@ Sistema web de help desk: clientes abrem chamados, técnicos atendem e administr
   - [Sistema completo](#sistema-completo)
   - [Usuários de teste](#usuários-de-teste)
   - [Testes automáticos da API](#testes-automáticos-da-api)
-  -   - [Scripts de Inicialização](#scripts-de-inicialização)
+  - [Scripts de Inicialização](#scripts-de-inicialização)
   - [Problemas comuns](#problemas-comuns)
 - [Funcionalidades](#funcionalidades)
 - [Arquitetura](#arquitetura)
@@ -26,7 +26,7 @@ Sistema web de help desk: clientes abrem chamados, técnicos atendem e administr
 
 ## Como rodar
 
-Requisito: [Node.js](https://nodejs.org) 20 ou mais novo. Os comandos abaixo partem da raiz do repositório.
+Requisito: [Node.js](https://nodejs.org) 20 ou mais novo. Os comandos abaixo partem da raiz do repositório e estão no formato do Windows; no Linux ou no macOS, use `cp` no lugar de `copy`.
 
 ### Sistema completo
 
@@ -139,12 +139,13 @@ Todos os perfis abrem a tela de detalhe do chamado clicando no título na lista.
 - **Gestão de usuários** (admin): criar, editar (inclusive trocar a senha) e excluir. O admin não exclui a si mesmo nem muda o próprio perfil, e usuários com chamados não podem ser excluídos.
 - **Gestão de categorias** (admin): criar, editar e excluir. Não aceita nomes repetidos (ignorando maiúsculas e acentos) nem excluir categoria em uso.
 - **Abertura de chamado** (cliente) com título, descrição, categoria e prioridade.
-- **Listas de chamados** com busca por texto (sem diferenciar acentos e maiúsculas) e filtros por status, prioridade e categoria.
+- **Listas de chamados** com status e prioridade de cada chamado, busca por texto (sem diferenciar acentos e maiúsculas) e filtros por status, prioridade e categoria.
 - **Detalhe do chamado** com:
   - fluxo de status, em que os botões mostram só as mudanças que o usuário logado pode fazer;
   - troca de prioridade (técnico e admin);
   - comentários, com destaque para os do suporte;
   - anexos de imagem ou PDF (até 5 MB), com visualizar e baixar;
+  - layout em duas colunas, utilizável só pelo teclado e com contraste no padrão WCAG AA;
   - histórico de alterações (timeline) com quem fez cada mudança e quando.
 - **Dashboard** com total de chamados, contagens por status, prioridade e categoria, e tempo médio de atendimento. Cada perfil vê os próprios números: o cliente, os chamados que abriu; o técnico, os que atende; o admin, todos.
 
@@ -179,7 +180,7 @@ Todos os perfis abrem a tela de detalhe do chamado clicando no título na lista.
 frontend/src/
 ├── components/
 │   ├── layout/        # AppLayout (menu lateral + conteúdo) e navItems (itens do menu por perfil)
-│   └── ui/            # Badge, BarChart, Button, DonutChart, Input/Select, Modal, StatCard, Table
+│   └── ui/            # Badge, BarChart, Button, DonutChart, Input/Select/Textarea, Modal, StatCard, Table
 ├── constants/         # perfis, status e prioridades (códigos, rótulos e cores)
 ├── contexts/          # AuthContext: usuário logado, login e logout
 ├── pages/
@@ -190,7 +191,7 @@ frontend/src/
 │   └── Forbidden.jsx, NotFound.jsx
 ├── routes/            # AppRoutes (todas as rotas) e ProtectedRoute
 ├── services/          # cliente HTTP (api.js) e uma função por chamada à API
-├── styles/            # global.css e TicketDetail.css
+├── styles/            # global.css (estilos de todas as telas)
 ├── App.jsx
 └── main.jsx
 ```
@@ -246,7 +247,7 @@ O download de anexos exige login, então não usa um link `<a href>` comum (que 
 
 - Para aparecer no menu, acrescente um item em `src/components/layout/navItems.js`, informando quais perfis o enxergam.
 - Reaproveite os componentes de `src/components/ui/`, as constantes de `src/constants/` e crie as chamadas HTTP em `src/services/`.
-- O CSS importado por uma tela vale para o app inteiro. Se a tela tiver CSS próprio, coloque as regras dentro de uma classe da tela (como faz o `TicketDetail.css` com `.ticket-detail-wrapper`).
+- Use os estilos do `src/styles/global.css`: além dos componentes, ele tem classes de layout reutilizáveis, como `card`, `detail-grid`, `info-list`, `actions` e `timeline`. Se a tela precisar de um estilo novo, acrescente uma classe genérica no `global.css` usando as variáveis de cor do `:root`, em vez de criar um CSS só para a tela (o CSS importado por uma tela vale para o app inteiro).
 
 ---
 
@@ -456,3 +457,4 @@ Os números consideram os chamados do cliente logado, os atribuídos ao técnico
 - **Anexos fora do banco:** os arquivos ficam em disco com nome aleatório (evita sobrescrita e nomes maliciosos), e o download passa pelas mesmas verificações de acesso do chamado.
 - **Busca sem acento no JavaScript, contagens no banco:** comparar textos sem acento e calcular datas usam funções diferentes em cada banco; já `COUNT`/`GROUP BY` é SQL padrão. Assim a API continua portátil entre bancos.
 - **PUT e PATCH:** usuários e categorias usam PUT, o contrato que o front já usava; as ações do chamado usam PATCH porque cada uma altera um único campo, com regras próprias.
+- **Um único CSS (`global.css`):** todas as telas usam as mesmas classes e variáveis de cor, sem CSS por tela. Isso mantém o visual igual em todo o sistema e evita que o estilo de uma tela vaze para as outras.
