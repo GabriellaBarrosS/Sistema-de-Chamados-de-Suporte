@@ -1,6 +1,9 @@
 import 'dotenv/config'
+import fs from 'node:fs'
+import path from 'node:path'
 import bcrypt from 'bcryptjs'
 import { sequelize, User, Category, Ticket, History } from '../models/index.js'
+import { PASTA_UPLOADS } from '../config/upload.js'
 
 const HORA = 60 * 60 * 1000
 const haHoras = (h) => new Date(Date.now() - h * HORA)
@@ -38,6 +41,10 @@ const CHAMADOS = [
 
 async function seed() {
   await sequelize.sync({ force: true })
+
+  for (const arquivo of fs.readdirSync(PASTA_UPLOADS)) {
+    if (arquivo !== '.gitkeep') fs.rmSync(path.join(PASTA_UPLOADS, arquivo))
+  }
 
   const senhaHash = await bcrypt.hash('123456', 10)
   await User.bulkCreate(USUARIOS.map(([nome, email, perfil]) => ({ nome, email, perfil, senhaHash })))
