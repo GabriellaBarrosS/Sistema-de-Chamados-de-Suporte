@@ -2,8 +2,7 @@ import bcrypt from 'bcryptjs'
 import { User } from '../models/index.js'
 import HttpError from '../utils/HttpError.js'
 import { gerarToken } from '../utils/token.js'
-
-const EMAIL_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+import { EMAIL_VALIDO, SENHA_MINIMA } from '../utils/validacao.js'
 
 export const usuarioPublico = (u) => ({ id: u.id, nome: u.nome, email: u.email, perfil: u.perfil })
 
@@ -28,7 +27,7 @@ export async function register(req, res) {
 
   if (!nome || !email || !senha) throw new HttpError(400, 'Preencha nome, e-mail e senha.')
   if (!EMAIL_VALIDO.test(email)) throw new HttpError(400, 'E-mail inválido.')
-  if (senha.length < 6) throw new HttpError(400, 'A senha deve ter ao menos 6 caracteres.')
+  if (senha.length < SENHA_MINIMA) throw new HttpError(400, `A senha deve ter ao menos ${SENHA_MINIMA} caracteres.`)
   if (await User.findOne({ where: { email } })) throw new HttpError(409, 'E-mail já cadastrado.')
 
   const user = await User.create({
