@@ -127,7 +127,7 @@ const columns = [
             value={filters.categoriaId}
             onChange={onChange}
             options={categories.map((c) => ({value: c.id, label: c.nome}))}
-            placeholdere="Todas"/>
+            placeholder="Todas"/>
             <Button variant="secondary" onClick={clearFilters} disabled={!hasFilters}>
                 Limpar filtros
             </Button>
