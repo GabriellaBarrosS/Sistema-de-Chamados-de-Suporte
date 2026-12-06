@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { listCategories, createCategory, updateCategory, deleteCategory } from '../../services/categoryService'
 import { getErrorMessage } from '../../services/api'
 import Table from '../../components/ui/Table'
@@ -29,10 +29,18 @@ export default function Categories() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => {
+    load()
+  }, [load])
 
-  const openNew = () => { setFormError(''); setModal({ ...EMPTY }) }
-  const openEdit = (c) => { setFormError(''); setModal({ id: c.id, nome: c.nome, descricao: c.descricao || '' }) }
+  const openNew = () => {
+    setFormError('')
+    setModal({ ...EMPTY })
+  }
+  const openEdit = (c) => {
+    setFormError('')
+    setModal({ id: c.id, nome: c.nome, descricao: c.descricao || '' })
+  }
   const onChange = (e) => setModal({ ...modal, [e.target.name]: e.target.value })
 
   async function save(e) {
@@ -71,8 +79,12 @@ export default function Categories() {
       header: 'Ações',
       render: (c) => (
         <div className="row-actions">
-          <Button variant="secondary" onClick={() => openEdit(c)}>Editar</Button>
-          <Button variant="danger" onClick={() => setToDelete(c)}>Excluir</Button>
+          <Button variant="secondary" onClick={() => openEdit(c)}>
+            Editar
+          </Button>
+          <Button variant="danger" onClick={() => setToDelete(c)}>
+            Excluir
+          </Button>
         </div>
       ),
     },
@@ -94,8 +106,12 @@ export default function Categories() {
         onClose={() => setModal(null)}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setModal(null)}>Cancelar</Button>
-            <Button type="submit" form="category-form" loading={saving}>Salvar</Button>
+            <Button variant="secondary" onClick={() => setModal(null)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="category-form" loading={saving}>
+              Salvar
+            </Button>
           </>
         }
       >
@@ -114,8 +130,12 @@ export default function Categories() {
         onClose={() => setToDelete(null)}
         footer={
           <>
-            <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="danger" onClick={confirmDelete}>Excluir</Button>
+            <Button variant="secondary" onClick={() => setToDelete(null)}>
+              Cancelar
+            </Button>
+            <Button variant="danger" onClick={confirmDelete}>
+              Excluir
+            </Button>
           </>
         }
       >

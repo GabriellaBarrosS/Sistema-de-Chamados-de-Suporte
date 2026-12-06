@@ -15,7 +15,9 @@ export default function Table({ columns, rows, rowKey = 'id', empty = 'Nenhum re
         <tbody>
           {rows.length === 0 ? (
             <tr>
-              <td colSpan={columns.length} className="table-empty">{empty}</td>
+              <td colSpan={columns.length} className="table-empty">
+                {empty}
+              </td>
             </tr>
           ) : (
             rows.map((row) => (

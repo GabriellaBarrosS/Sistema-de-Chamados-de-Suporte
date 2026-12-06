@@ -37,7 +37,9 @@ export default function Login() {
         {error && <div className="alert alert-error">{error}</div>}
         <Input label="E-mail" name="email" type="email" value={form.email} onChange={onChange} required autoFocus />
         <Input label="Senha" name="senha" type="password" value={form.senha} onChange={onChange} required />
-        <Button type="submit" loading={loading}>Entrar</Button>
+        <Button type="submit" loading={loading}>
+          Entrar
+        </Button>
         <p className="auth-footer">
           Não tem conta? <Link to="/cadastro">Cadastre-se</Link>
         </p>

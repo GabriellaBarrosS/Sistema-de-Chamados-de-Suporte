@@ -40,8 +40,17 @@ export default function Register() {
         <Input label="Nome" name="nome" value={form.nome} onChange={onChange} required autoFocus />
         <Input label="E-mail" name="email" type="email" value={form.email} onChange={onChange} required />
         <Input label="Senha" name="senha" type="password" value={form.senha} onChange={onChange} required />
-        <Input label="Confirmar senha" name="confirmar" type="password" value={form.confirmar} onChange={onChange} required />
-        <Button type="submit" loading={loading}>Cadastrar</Button>
+        <Input
+          label="Confirmar senha"
+          name="confirmar"
+          type="password"
+          value={form.confirmar}
+          onChange={onChange}
+          required
+        />
+        <Button type="submit" loading={loading}>
+          Cadastrar
+        </Button>
         <p className="auth-footer">
           Já tem conta? <Link to="/login">Entrar</Link>
         </p>
