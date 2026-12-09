@@ -8,7 +8,7 @@
   --fundo: #f5f7fa;
   --superficie: #ffffff;
   --texto: #172b45;
-  --texto-suave: #64748b;
+  --texto-suave: #5b6b80;
   --sombra-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
   --raio: 8px;
   --raio-sm: 6px;
@@ -20,7 +20,13 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family:
+    'Inter',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
   font-size: 14px;
   line-height: 1.5;
   color: var(--texto);
@@ -45,7 +51,7 @@ a {
   text-decoration: none;
 }
 
-a:hover {
+p a {
   text-decoration: underline;
 }
 
@@ -99,7 +105,9 @@ a:hover {
   border-radius: var(--raio-sm);
   font-size: 0.9rem;
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .sidebar nav a:hover {
@@ -147,7 +155,9 @@ a:hover {
   font: inherit;
   font-size: 0.85rem;
   font-weight: 500;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .link-button:hover {
@@ -205,7 +215,10 @@ a:hover {
   font-size: 0.88rem;
   font-weight: 500;
   white-space: nowrap;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
 }
 
 .btn:hover:not(:disabled) {
@@ -265,7 +278,9 @@ a:hover {
   color: var(--texto);
   font: inherit;
   font-size: 0.88rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .field input,

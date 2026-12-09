@@ -4,7 +4,7 @@ Sistema web de help desk: clientes abrem chamados, técnicos atendem e administr
 
 | Pasta | O que é | Tecnologias |
 |---|---|---|
-| `frontend/` | Telas do sistema | React 18, Vite, React Router, Axios |
+| `frontend/` | Telas do sistema | React 18, Vite, React Router, Axios, ícones Lucide, fonte Inter |
 | `backend/` | API REST e banco de dados | Node.js, Express 5, Sequelize, SQLite, JWT, Multer |
 
 ## Sumário
