@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { listTickets } from '../../services/ticketService'
 import { listCategories } from '../../services/categoryService'
 import { getErrorMessage } from '../../services/api'
@@ -87,7 +88,7 @@ export default function TicketList({ title, emptyMessage, showClient = false, ca
 
   const columns = [
     { key: 'id', header: '#' },
-    { key: 'titulo', header: 'Titulo', render: (t) => <Link to={`/chamados/${t.id}`}>{t.titulo}</Link> },
+    { key: 'titulo', header: 'Título', render: (t) => <Link to={`/chamados/${t.id}`}>{t.titulo}</Link> },
     { key: 'categoria', header: 'Categoria', render: (t) => t.categoria?.nome || '-' },
     { key: 'status', header: 'Status', render: (t) => <StatusBadge status={t.status} /> },
     { key: 'prioridade', header: 'Prioridade', render: (t) => <PriorityBadge prioridade={t.prioridade} /> },
@@ -98,8 +99,16 @@ export default function TicketList({ title, emptyMessage, showClient = false, ca
   return (
     <>
       <div className="page-header">
-        <h1 className="page-title">{title}</h1>
-        {canCreate && <Button onClick={() => navigate('/chamados/novo')}>Novo chamado</Button>}
+        <div>
+          <h1 className="page-title">{title}</h1>
+          {canCreate && <p className="page-subtitle">Gerencie e acompanhe suas solicitações.</p>}
+        </div>
+        {canCreate && (
+          <Button onClick={() => navigate('/chamados/novo')}>
+            <Plus size={16} strokeWidth={2} />
+            <span>Novo chamado</span>
+          </Button>
+        )}
       </div>
 
       {flash && <div className="alert alert-success">{flash}</div>}
